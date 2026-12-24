@@ -1,0 +1,39 @@
+name: Signed Android release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Test release source
+        run: ./gradlew --no-daemon testDebugUnitTest
+      - name: Build and verify signed APK
+        env:
+          ADMATAI_KEYSTORE_B64: ${{ secrets.ADMATAI_KEYSTORE_B64 }}
+          ADMATAI_SIGNING_PASSWORD: ${{ secrets.ADMATAI_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$ADMATAI_KEYSTORE_B64"
+          test -n "$ADMATAI_SIGNING_PASSWORD"
+          export ADMATAI_KEYSTORE_PATH="$RUNNER_TEMP/AdMatai-release.p12"
+          trap 'rm -f "$ADMATAI_KEYSTORE_PATH"' EXIT
+          printf '%s' "$ADMATAI_KEYSTORE_B64" | base64 --decode > "$ADMATAI_KEYSTORE_PATH"
+          ./gradlew --no-daemon assembleRelease
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose build/outputs/apk/release/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AdMatai-release
+          path: build/outputs/apk/release/*.apk
+          if-no-files-found: error

@@ -1,0 +1,52 @@
+buildscript {
+ repositories { mavenCentral(); google() }
+ dependencies {
+  classpath 'com.android.tools.build:gradle:8.8.2'
+  classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'
+ }
+}
+apply plugin:'com.android.application'
+apply plugin:'org.jetbrains.kotlin.android'
+def releaseKeystore = System.getenv('ADMATAI_KEYSTORE_PATH')
+def releasePassword = System.getenv('ADMATAI_SIGNING_PASSWORD')
+def hasReleaseSigning = releaseKeystore && releasePassword
+android {
+ signingConfigs {
+  if (hasReleaseSigning) {
+   release {
+    storeFile file(releaseKeystore)
+    storePassword releasePassword
+    keyAlias 'admatai-release'
+    keyPassword releasePassword
+    storeType 'PKCS12'
+   }
+  }
+ }
+ buildTypes {
+  release {
+   if (hasReleaseSigning) signingConfig signingConfigs.release
+  }
+ }
+ namespace 'il.admatai'
+ compileSdk 35
+ defaultConfig {
+  applicationId 'il.admatai'
+  minSdk 26
+  targetSdk 35
+  versionCode 3
+  versionName '1.2'
+ }
+ compileOptions {
+  sourceCompatibility JavaVersion.VERSION_17
+  targetCompatibility JavaVersion.VERSION_17
+ }
+ kotlinOptions { jvmTarget = '17' }
+ testOptions.unitTests.includeAndroidResources = true
+}
+dependencies {
+ implementation 'com.google.android.material:material:1.12.0'
+ implementation 'androidx.work:work-runtime:2.10.0'
+ testImplementation 'junit:junit:4.13.2'
+ testImplementation 'org.robolectric:robolectric:4.14.1'
+}
+tasks.withType(Test).configureEach { if (System.getenv('ROBO_JARS')) systemProperty 'robolectric.dependency.dir', System.getenv('ROBO_JARS') }

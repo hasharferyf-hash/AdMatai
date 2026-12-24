@@ -1,0 +1,11 @@
+<resources>
+<style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+    <item name="colorPrimary">#79DFCD</item>
+    <item name="colorOnPrimary">#00382F</item>
+    <item name="colorSecondary">#AAC7E2</item>
+    <item name="android:windowBackground">#101D2A</item>
+    <item name="android:colorAccent">#79DFCD</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+</style>
+</resources>
