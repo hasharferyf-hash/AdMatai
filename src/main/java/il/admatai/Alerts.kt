@@ -67,6 +67,7 @@ fun Context.dispatch(id:String,version:Long,now:ZonedDateTime,
     false
 }
 
-class DatesApp:Application() {
+class DatesApp:Application(), Configuration.Provider {
     val database by lazy { Store(this) }
+    override val workManagerConfiguration get()=Configuration.Builder().build()
 }
